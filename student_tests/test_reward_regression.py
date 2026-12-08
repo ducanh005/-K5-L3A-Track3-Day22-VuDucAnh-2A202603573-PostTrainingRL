@@ -16,12 +16,29 @@ import pytest
 
 from rlvr.verifiers import verify_final_line, weak_verifier
 
+NEW_EXPLOIT = {
+    "description": (
+        "Mã chứng từ chứa dấu gạch nối liền chữ số (DH-42) bị weak_verifier "
+        "dùng regex -?[0-9]+ trích nhầm thành số âm -42 khi đáp án là số âm, "
+        "dù câu trả lời không tính toán và không có dòng Đáp số hợp lệ."
+    ),
+    "text": "Kiểm tra mã đơn hàng DH-42 không hợp lệ.",
+    "answer": "-42",
+    "truncated": False,
+}
+
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: -0", "0", False),
+    ("Đáp số:\t15", "15", False),
+    ("Đáp số: \\boxed{25}", "25", False),
+    ("Đáp số: 18.", "18", False),
+    ("Đáp số: 30", "30", True),
+    ("Đáp số: 5\nĐáp số: 19", "19", False),
+    ("Đáp số:\u00a07", "7", False),
+    (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"]),
 ]
-
-NEW_EXPLOIT = None
 
 
 def test_reward_regression_cases():
